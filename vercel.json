@@ -1,16 +1,9 @@
 {
   "outputDirectory": "public",
   "trailingSlash": true,
-  "redirects": [
-    {
-      "source": "/(.*)",
-      "destination": "https://anaclarabastos.com.br/espera/?utm_source=Organicos&utm_medium=Redirect_Captura&utm_campaign=Organicos+Redirects+Lan%C3%A7amento",
-      "permanent": false
-    }
-  ],
   "rewrites": [
-    { "source": "/images/:file*", "destination": "/v11-2608/images/:file*" },
-    { "source": "/", "destination": "/v11-2608/" }
+    { "source": "/images/:file*", "destination": "/l2701-v11/images/:file*" },
+    { "source": "/", "destination": "/l2701-v11/" }
   ],
   "headers": [
     {
@@ -27,6 +20,12 @@
     },
     {
       "source": "/v11-2608/images/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/l2701-v11/images/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
