@@ -4,6 +4,8 @@ import { readPayload, forward } from './_lib/forward.mjs';
 const TAG = 'inscricao';
 const PROJECT_SLUG = 'ac-l2701';
 const FUNIL_TAG = 'L2701';
+const TAG_EVENTO = 'L2701';
+const EXPERT = 'ana_clara';
 const DEFAULT_N8N_URL = 'https://workflows.manin.com.br/webhook/captacao-vibecoding-2608';
 
 const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
@@ -32,12 +34,16 @@ export default {
       pagina_captura: data.pagina_captura || '',
       ...utms,
       timestamp: data.timestamp || new Date().toISOString(),
+      tag_evento: TAG_EVENTO,
+      expert: EXPERT,
     };
 
     // Same shape the page used to send to the dashboard, with funnel fixed server-side.
     const crmPayload = {
       project_slug: PROJECT_SLUG,
       funil_tag: FUNIL_TAG,
+      tag_evento: TAG_EVENTO,
+      expert: EXPERT,
       nome: n8nPayload.nome,
       email: n8nPayload.email,
       telefone: n8nPayload.telefone,

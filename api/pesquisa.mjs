@@ -4,6 +4,8 @@ import { readPayload, forward } from './_lib/forward.mjs';
 const TAG = 'pesquisa';
 const PROJECT_SLUG = 'ac-l2701';
 const FUNIL_TAG = 'L2701';
+const TAG_EVENTO = 'L2701';
+const EXPERT = 'ana_clara';
 const VERSAO_PESQUISA = 'pesquisa_leads_l2701_v1';
 const DEFAULT_N8N_URL = 'https://workflows.manin.com.br/webhook/pesquisa-vibecoding-2608';
 
@@ -25,6 +27,8 @@ export default {
       project_slug: PROJECT_SLUG,
       funil_tag: FUNIL_TAG,
       versao_pesquisa: VERSAO_PESQUISA,
+      tag_evento: TAG_EVENTO,
+      expert: EXPERT,
       ...data,
     };
 
