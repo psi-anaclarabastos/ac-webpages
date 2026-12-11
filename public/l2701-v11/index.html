@@ -215,6 +215,7 @@ select.input:valid:not([data-empty]){color:var(--on-surface)}
   <span>Concordo em receber comunicação do evento.</span>
 </label>
 <!-- /TEMP -->
+<input type="text" name="_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
 <button type="submit" class="btn-primary" id="btnSubmit">Quero me inscrever</button>
 <p class="safe-text">Não se preocupe, seus dados estão seguros conosco.</p>
 </form>
@@ -521,50 +522,25 @@ lead_profissao:prof,
 success:true
 });
 
-// === WEBHOOK ===
+// === ENVIO (serverless /api/inscricao repassa ao Manin CRM e ao n8n) ===
 var redirectUrl='https://lp.anaclarabastos.com.br/cadastro-realizado-2701/?nome='+encodeURIComponent(nome)+'&email='+encodeURIComponent(email)+'&telefone='+encodeURIComponent(phoneClean);
-var webhookUrl='https://workflows.manin.com.br/webhook/captacao-vibecoding-2608';
 var payload=JSON.stringify({
 nome:nome,email:email,telefone:phoneClean,profissao:prof,
 origem:'lp-das-perdas-ao-luto-2701',pagina_captura:pagCaptura,
 utm_source:utmData.utm_source,utm_medium:utmData.utm_medium,utm_campaign:utmData.utm_campaign,utm_term:utmData.utm_term,utm_content:utmData.utm_content,
-timestamp:new Date().toISOString()
+timestamp:new Date().toISOString(),
+_hp:f._hp.value
 });
 
-// Dashboard webhook payload
-var profSlug={
-'Psicóloga(o)':'psicologa_o',
-'Estudante de Psicologia':'estudante_psicologia',
-'Outros':'outros'
-}[prof]||prof;
-var dashPayload=JSON.stringify({
-project_slug:'ac-l2701',
-funil_tag:'L2701',
-nome:nome,
-email:email,
-telefone:phoneClean,
-profissao:profSlug,
-pagina_captura:pagCaptura,
-utm_source:utmData.utm_source,
-utm_medium:utmData.utm_medium,
-utm_campaign:utmData.utm_campaign,
-utm_term:utmData.utm_term,
-utm_content:utmData.utm_content
-});
-
-// Send webhooks in parallel then redirect — timeout safety net at 3s
+// Redirect after the response or at 4s, whichever comes first
 var redirected=false;
 function doRedirect(){if(!redirected){redirected=true;window.location.href=redirectUrl}}
-var headersN8n={'Content-Type':'application/json','Accept':'application/json'};
 
-// Dashboard: sendBeacon avoids CORS preflight (no custom Content-Type = simple request)
-navigator.sendBeacon('https://crm.manin.com.br/api/webhooks/leads',dashPayload);
-
-fetch(webhookUrl,{method:'POST',headers:headersN8n,body:payload,keepalive:true})
+fetch('/api/inscricao',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true})
+.catch(function(){})
 .finally(doRedirect);
 
-// Safety: redirect even if fetch hangs
-setTimeout(doRedirect,3000);
+setTimeout(doRedirect,4000);
 });
 
 // === Smooth scroll for CTA links ===

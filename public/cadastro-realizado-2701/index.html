@@ -433,10 +433,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <footer class="page-footer">© <span id="year"></span> Ana Clara Bastos</footer>
 </div>
 
+<input type="text" id="hp-field" name="_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+
 <script>
 // ── CONFIG ──────────────────────────────────────────────────────────────────
-var WEBHOOK_URL = 'https://crm.manin.com.br/api/webhooks/pesquisa';
-var WEBHOOK_URL_2 = 'https://webhooks.manin.com.br/webhook/pesquisa-vibecoding-2608';
+var API_URL = '/api/pesquisa'; // serverless: repassa ao Manin CRM e ao n8n
 var WA_URL = 'https://sndflw.com/i/ac-2701';
 var Q1_OUTRO_IDX = 5; // índice da opção F em Q1
 
@@ -740,15 +741,13 @@ function calcScores() {
 function buildPayload() {
   var scores = calcScores();
   var payload = {
-    project_slug: 'ac-l2701',
-    funil_tag: 'L2701',
-    versao_pesquisa: 'pesquisa_leads_l2701_v1',
     nome: lead.nome,
     email: lead.email,
     telefone: lead.telefone,
     score_icp: scores.score_icp,
     score_prontidao: scores.score_prontidao,
     score_total: scores.score_total,
+    _hp: document.getElementById('hp-field').value,
   };
 
   QUESTIONS.forEach(function(q, i) {
@@ -774,16 +773,13 @@ function submitAndFinish() {
 
   var payloadStr = JSON.stringify(payload);
 
-  // Dashboard: sendBeacon evita preflight CORS
-  if (WEBHOOK_URL) navigator.sendBeacon(WEBHOOK_URL, payloadStr);
-
-  // n8n: fetch normal
-  if (WEBHOOK_URL_2) fetch(WEBHOOK_URL_2, {
+  // keepalive: o envio continua mesmo após o redirect para o WhatsApp
+  fetch(API_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     keepalive: true,
     body: payloadStr,
-  });
+  }).catch(function() {});
 
   pushEvent('pesquisa_concluida');
   showState('state-conclusao');
