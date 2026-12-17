@@ -104,27 +104,6 @@
     .btn-primary:hover { opacity: 0.9; }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* ── Botão Continuar (inline) ── */
-    .btn-continuar {
-      display: block;
-      width: 100%;
-      padding: 0.875rem 1rem;
-      background: var(--green);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius);
-      font-family: var(--font);
-      font-size: 0.875rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      transition: opacity 0.2s;
-      margin-top: 0.25rem;
-    }
-    .btn-continuar:hover { opacity: 0.9; }
-
     /* ── Botão WhatsApp ── */
     .btn-whatsapp {
       display: flex;
@@ -276,21 +255,7 @@
     }
     .option-text { flex: 1; line-height: 1.45; }
 
-    /* ── Campo profissão (Q1 opção F) ── */
-    .profissao-block {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      padding: 1rem;
-      background: var(--surface-container-high);
-      border: 1px solid var(--outline-variant);
-      border-radius: var(--radius);
-    }
-    .profissao-label {
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: var(--green);
-    }
+    /* ── Campos de texto da tela de contato ── */
     .profissao-input {
       width: 100%;
       padding: 0.75rem 1rem;
@@ -439,86 +404,79 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 // ── CONFIG ──────────────────────────────────────────────────────────────────
 var API_URL = '/api/pesquisa/'; // serverless: repassa ao Manin CRM e ao n8n
 var WA_URL = 'https://sndflw.com/i/ac-2701';
-var Q1_OUTRO_IDX = 5; // índice da opção F em Q1
 
 // ── PERGUNTAS ───────────────────────────────────────────────────────────────
+// O CRM grava o texto da opção escolhida: não alterar sem combinar com o Manin CRM
 var QUESTIONS = [
   {
-    field: 'momento_profissional',
-    text: 'Qual opção melhor descreve seu momento profissional hoje?',
-    legend: 'Escolha a alternativa que mais se aproxima da sua realidade atual.',
-    type: 'choice',
-    options: [
-      { text: 'Sou estudante de Psicologia e ainda não realizo atendimentos.', icp: 1, pront: 0 },
-      { text: 'Sou estudante de Psicologia e já realizo estágios ou atendimentos.', icp: 2, pront: 0 },
-      { text: 'Sou psicóloga recém-formada e estou atendendo meus primeiros casos.', icp: 4, pront: 0 },
-      { text: 'Sou psicóloga e já tenho pacientes, mas minha clínica ainda não é consistente.', icp: 5, pront: 0 },
-      { text: 'Sou psicóloga experiente e tenho uma prática clínica consolidada.', icp: 5, pront: 0 },
-      { text: 'Não sou psicóloga nem estudante de Psicologia.', icp: 0, pront: 0 },
-    ]
-  },
-  {
     field: 'faixa_etaria',
-    text: 'Qual é a sua faixa etária?',
-    legend: 'Essa informação será usada somente para entendermos melhor o perfil das pessoas interessadas no tema.',
+    text: 'Qual a sua idade?',
     type: 'choice',
     options: [
-      { text: '18 a 24 anos', icp: 0, pront: 0 },
-      { text: '25 a 34 anos', icp: 0, pront: 0 },
-      { text: '35 a 44 anos', icp: 0, pront: 0 },
-      { text: '45 a 54 anos', icp: 0, pront: 0 },
-      { text: '55 a 64 anos', icp: 0, pront: 0 },
-      { text: '65 anos ou mais', icp: 0, pront: 0 },
+      { text: '18 a 24 anos' },
+      { text: '25 a 34 anos' },
+      { text: '35 a 44 anos' },
+      { text: '45 a 54 anos' },
+      { text: '55 a 64 anos' },
+      { text: 'Mais de 64' },
     ]
   },
   {
-    field: 'relacao_atual_com_luto',
-    text: 'Qual opção mais se aproxima da sua relação atual com casos de perdas e luto?',
-    legend: 'Considere tanto os atendimentos em que o luto aparece como demanda principal quanto aqueles em que ele surge ao longo do processo terapêutico.',
+    field: 'nivel_experiencia',
+    text: 'Qual seu nível de experiência no atendimento psicológico?',
     type: 'choice',
     options: [
-      { text: 'Ainda não atendo e quero me preparar antes que esses casos apareçam.', icp: 2, pront: 0 },
-      { text: 'Atendo casos de perdas ou luto ocasionalmente e ainda me sinto insegura.', icp: 4, pront: 2 },
-      { text: 'Esses casos já aparecem com frequência na minha clínica e sinto falta de mais método e repertório.', icp: 5, pront: 4 },
-      { text: 'Já atuo com casos de luto e busco atualização e refinamento para situações mais complexas.', icp: 5, pront: 3 },
-      { text: 'Meu interesse é principalmente pessoal ou acadêmico, sem intenção de atuar clinicamente.', icp: 0, pront: 0 },
+      { text: 'Não tenho nenhuma experiência, não sou da área' },
+      { text: 'Sou estudante de Psicologia e ainda não tenho prática de atendimento' },
+      { text: 'Me formei em Psicologia mas ainda estou atendendo meus primeiros casos' },
+      { text: 'Tenho pacientes, mas não são consistentes' },
+      { text: 'Sou experiente e tenho bons resultados' },
+    ]
+  },
+  {
+    field: 'tempo_conhece_ana_clara',
+    text: 'Há quanto tempo você conhece a Profª Ana Clara Bastos?',
+    type: 'choice',
+    options: [
+      { text: 'Acabei de conhecer' },
+      { text: 'Há menos de 3 meses' },
+      { text: 'Entre 3 meses e 1 ano' },
+      { text: 'Há mais de 1 ano' },
+    ]
+  },
+  {
+    field: 'renda_mensal',
+    text: 'Qual sua renda mensal? (Caso não tenha renda fixa, pode selecionar uma renda aproximada)',
+    type: 'choice',
+    options: [
+      { text: 'Menos de R$ 500,00' },
+      { text: 'R$ 500,00 a R$ 1.500,00' },
+      { text: 'R$ 1.501,00 a R$ 3.000,00' },
+      { text: 'R$ 3.001,00 a R$ 5.000,00' },
+      { text: 'R$ 5.000,00 a R$ 10.000,00' },
+      { text: 'Mais de R$ 10.000,00' },
+    ]
+  },
+  {
+    field: 'plano_investir_carreira',
+    text: 'Você planeja investir na sua carreira em Psicologia em 2027 (cursos, formações, supervisão, etc.)?',
+    type: 'choice',
+    options: [
+      { text: 'No momento, só consigo participar de eventos gratuitos ou de baixíssimo custo' },
+      { text: 'Quero investir, mas preciso me organizar financeiramente para dar o próximo passo' },
+      { text: 'É uma prioridade alta, pretendo investir em formações mais robustas e aprofundadas' },
     ]
   },
   {
     field: 'intencao_principal_luto',
-    text: 'O que mais te motiva a buscar aprofundamento em perdas e luto neste momento?',
-    legend: 'Escolha o motivo que mais pesa na sua decisão hoje, mesmo que mais de uma alternativa faça sentido para você.',
+    text: 'Por que você deseja saber mais sobre Luto?',
     type: 'choice',
     options: [
-      { text: 'Construir segurança clínica e diminuir o medo de causar danos.', icp: 4, pront: 2 },
-      { text: 'Saber conduzir melhor casos que já estão presentes no meu consultório.', icp: 5, pront: 3 },
-      { text: 'Ter ferramentas para ir além da escuta e do acolhimento inicial.', icp: 5, pront: 3 },
-      { text: 'Preparar-me antes de atender meus primeiros casos.', icp: 2, pront: 1 },
-      { text: 'Especializar-me e construir uma atuação reconhecida nessa área.', icp: 4, pront: 2 },
-      { text: 'Uma experiência pessoal de perda me aproximou do tema.', icp: 1, pront: 0 },
-    ]
-  },
-  {
-    field: 'formacao_anterior_luto',
-    text: 'Você já realizou algum curso ou formação específica sobre perdas e luto?',
-    legend: 'Considere cursos, extensões, pós-graduações, formações livres ou outros aprofundamentos dedicados especificamente ao tema.',
-    type: 'choice',
-    options: [
-      { text: 'Não. Este seria meu primeiro aprofundamento específico.', icp: 0, pront: 0 },
-      { text: 'Sim. Já realizei cursos breves ou introdutórios.', icp: 0, pront: 0 },
-      { text: 'Sim. Já realizei uma formação mais extensa sobre o tema.', icp: 0, pront: 0 },
-    ]
-  },
-  {
-    field: 'prontidao_investimento_90_dias',
-    text: 'Pensando nos próximos três meses, qual frase melhor descreve sua possibilidade de investir em uma formação aprofundada?',
-    legend: 'Não existe resposta certa. Escolha a opção que representa sua realidade atual.',
-    type: 'choice',
-    options: [
-      { text: 'É uma prioridade e já tenho orçamento disponível.', icp: 0, pront: 5 },
-      { text: 'É uma prioridade, mas preciso me organizar financeiramente.', icp: 0, pront: 4 },
-      { text: 'Tenho interesse, mas ainda não tenho previsão de investimento.', icp: 0, pront: 2 },
-      { text: 'No momento, só consigo participar de conteúdos gratuitos ou de baixo custo.', icp: 0, pront: 0 },
+      { text: 'Quero ampliar minha visão sobre o luto e me preparar melhor para abordar essa temática em diferentes contextos clínicos e de saúde.' },
+      { text: 'Desejo me especializar no atendimento de pessoas enlutadas e aprofundar meus conhecimentos teóricos e práticos nesta área.' },
+      { text: 'Tenho interesse pessoal no tema, seja por experiências de luto próprias ou de pessoas próximas, e quero entender melhor o processo.' },
+      { text: 'Sou profissional de saúde (não psicólogo) e quero integrar melhores práticas de suporte ao luto no meu campo de atuação.' },
+      { text: 'Meu interesse está em pesquisar e/ou ensinar sobre o luto, contribuindo para a evolução acadêmica e prática nesta área.' },
     ]
   },
   {
@@ -531,25 +489,66 @@ var QUESTIONS = [
 
 // ── ESTADO ──────────────────────────────────────────────────────────────────
 var params = new URLSearchParams(window.location.search);
-var lead = {
-  nome: params.get('nome') || '',
-  email: params.get('email') || '',
-  telefone: params.get('telefone') || '',
-};
 
-// Se email não veio na URL, adiciona pergunta de e-mail ao final
-if (!lead.email) {
-  QUESTIONS.push({
-    field: 'email_pesquisa',
-    text: 'Qual é o seu e-mail?',
-    legend: 'O mesmo email usado na sua inscrição para o evento Das Perdas ao Luto.',
-    type: 'email',
+// Vazio ou placeholder de automação não resolvido ({{contact.email}} etc.) conta como ausente
+function paramUrl(nome) {
+  var v = (params.get(nome) || '').trim();
+  return (v.indexOf('{{') !== -1 || v.indexOf('}}') !== -1) ? '' : v;
+}
+
+// Mesma regra de e-mail do Manin CRM
+var EMAIL_RE = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
+
+function emailValido(v) {
+  return EMAIL_RE.test(v);
+}
+
+// Telefone da URL: 10 a 13 dígitos; segue como veio, para bater com o da inscrição
+function telefoneUrlValido(v) {
+  var d = v.replace(/\D/g, '');
+  return d.length >= 10 && d.length <= 13;
+}
+
+// WhatsApp digitado: só dígitos, com 55 na frente; '' se inválido
+function normalizarWhatsapp(v) {
+  var d = v.replace(/\D/g, '');
+  if (d.length === 10 || d.length === 11) d = '55' + d;
+  return /^55\d{10,11}$/.test(d) ? d : '';
+}
+
+function escapeAttr(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+var lead = {
+  nome: paramUrl('nome'),
+  email: paramUrl('email').toLowerCase(),
+  telefone: paramUrl('telefone'),
+};
+if (!emailValido(lead.email)) lead.email = '';
+if (!telefoneUrlValido(lead.telefone)) lead.telefone = '';
+
+// Se faltar e-mail e/ou telefone, a última tela pede o que faltar
+var pedirEmail = !lead.email;
+var pedirTelefone = !lead.telefone;
+if (pedirEmail || pedirTelefone) {
+  QUESTIONS.push({ type: 'contato' });
+}
+
+function mostrarErro(campo, msg) {
+  var el = document.getElementById(campo + '-erro');
+  if (el) { el.textContent = msg; el.style.display = 'block'; }
+}
+
+function limparErros() {
+  ['email', 'telefone'].forEach(function(campo) {
+    var el = document.getElementById(campo + '-erro');
+    if (el) { el.textContent = ''; el.style.display = 'none'; }
   });
 }
 
 var TOTAL = QUESTIONS.length;
 var answers = new Array(TOTAL).fill(null);
-var outraProfissao = ''; // texto livre quando Q1 = opção F
 var currentStep = 0;
 var countdownInterval = null;
 
@@ -583,18 +582,46 @@ function renderQuestion(step) {
     header.classList.remove('hidden');
   }
 
-  if (q.type === 'email') {
-    screen.innerHTML =
-      '<h2 class="question-title">' + q.text + '</h2>' +
-      '<p class="question-legend">' + q.legend + '</p>' +
-      '<input type="email" class="profissao-input" id="email-answer" placeholder="seuemail@exemplo.com" value="' + (answers[step] || '') + '" autocomplete="email" />' +
-      '<button class="btn-primary" id="btn-enviar-email">Enviar pesquisa</button>';
+  if (q.type === 'contato') {
+    var salvo = answers[step] || {};
+    var html = '';
+    if (pedirEmail) {
+      html +=
+        '<h2 class="question-title">Qual é o seu e-mail?</h2>' +
+        '<p class="question-legend">O mesmo email usado na sua inscrição para o evento Das Perdas ao Luto.</p>' +
+        '<input type="email" class="profissao-input" id="email-answer" placeholder="seuemail@exemplo.com" value="' + escapeAttr(salvo.email || '') + '" autocomplete="email" />' +
+        '<p id="email-erro" class="question-legend" style="display:none;color:#b3261e"></p>';
+    }
+    if (pedirTelefone) {
+      html +=
+        '<h2 class="question-title">Qual é o seu WhatsApp com DDD?</h2>' +
+        '<input type="tel" class="profissao-input" id="telefone-answer" placeholder="(71) 99999-9999" value="' + escapeAttr(salvo.telefoneDigitado || '') + '" autocomplete="tel" />' +
+        '<p id="telefone-erro" class="question-legend" style="display:none;color:#b3261e"></p>';
+    }
+    screen.innerHTML = html + '<button class="btn-primary" id="btn-enviar-contato">Enviar pesquisa</button>';
 
-    document.getElementById('btn-enviar-email').addEventListener('click', function() {
-      var val = document.getElementById('email-answer').value.trim();
-      answers[step] = val;
-      lead.email = val;
-      submitAndFinish();
+    document.getElementById('btn-enviar-contato').addEventListener('click', function() {
+      if (enviando) return;
+      limparErros();
+      var contato = {};
+      var ok = true;
+      if (pedirEmail) {
+        contato.email = document.getElementById('email-answer').value.trim().toLowerCase();
+        if (!emailValido(contato.email)) {
+          mostrarErro('email', 'Confira o e-mail. Use o mesmo da sua inscrição.');
+          ok = false;
+        }
+      }
+      if (pedirTelefone) {
+        contato.telefoneDigitado = document.getElementById('telefone-answer').value.trim();
+        contato.telefone = normalizarWhatsapp(contato.telefoneDigitado);
+        if (!contato.telefone) {
+          mostrarErro('telefone', 'Confira o WhatsApp com DDD.');
+          ok = false;
+        }
+      }
+      answers[step] = contato;
+      if (ok) submitAndFinish(this);
     });
 
   } else if (q.type === 'textarea') {
@@ -610,9 +637,10 @@ function renderQuestion(step) {
       '<button class="btn-primary" id="btn-enviar">' + btnLabel + '</button>';
 
     document.getElementById('btn-enviar').addEventListener('click', function() {
+      if (enviando) return;
       answers[step] = document.getElementById('textarea-answer').value.trim();
       if (isLast) {
-        submitAndFinish();
+        submitAndFinish(this);
       } else {
         goNext();
       }
@@ -628,70 +656,17 @@ function renderQuestion(step) {
         '</button></li>';
     }).join('');
 
-    // Bloco de profissão: aparece se Q1 e opção F já estava salva
-    var profissaoBlock = '';
-    if (step === 0 && saved === Q1_OUTRO_IDX) {
-      profissaoBlock = buildProfissaoBlock(outraProfissao);
-    }
-
     screen.innerHTML =
       '<h2 class="question-title">' + q.text + '</h2>' +
-      '<p class="question-legend">' + q.legend + '</p>' +
-      '<ul class="options-list">' + optionsHtml + '</ul>' +
-      profissaoBlock;
+      '<ul class="options-list">' + optionsHtml + '</ul>';
 
-    // Evento de clique nas opções
     screen.querySelectorAll('.option-card').forEach(function(btn) {
       btn.addEventListener('click', function() {
-        var idx = parseInt(btn.dataset.idx);
-        answers[step] = idx;
-
-        // Q1 opção F: não avança, mostra campo de profissão
-        if (step === 0 && idx === Q1_OUTRO_IDX) {
-          // Marca selecionado visualmente
-          screen.querySelectorAll('.option-card').forEach(function(b) { b.classList.remove('selected'); });
-          btn.classList.add('selected');
-          // Injeta bloco profissão (ou mantém se já existe)
-          var existing = document.getElementById('profissao-block');
-          if (!existing) {
-            var ul = screen.querySelector('.options-list');
-            var div = document.createElement('div');
-            div.innerHTML = buildProfissaoBlock(outraProfissao);
-            ul.after(div.firstElementChild);
-          }
-          var inp = document.getElementById('profissao-input');
-          if (inp) inp.focus();
-          return;
-        }
-
-        // Qualquer outra opção em Q1: remove bloco se existia
-        if (step === 0) {
-          var block = document.getElementById('profissao-block');
-          if (block) block.remove();
-          outraProfissao = '';
-        }
-
+        answers[step] = parseInt(btn.dataset.idx);
         goNext();
       });
     });
-
-    // Delegação para o botão Continuar do bloco de profissão (se já renderizado)
-    screen.addEventListener('click', function(e) {
-      if (e.target && e.target.id === 'btn-prof-continuar') {
-        var val = document.getElementById('profissao-input');
-        outraProfissao = val ? val.value.trim() : '';
-        goNext();
-      }
-    });
   }
-}
-
-function buildProfissaoBlock(savedValue) {
-  return '<div class="profissao-block" id="profissao-block">' +
-    '<label class="profissao-label" for="profissao-input">Qual é a sua profissão?</label>' +
-    '<input class="profissao-input" id="profissao-input" type="text" placeholder="Ex: Enfermeira, Assistente Social, Coach…" value="' + (savedValue || '') + '" />' +
-    '<button class="btn-continuar" id="btn-prof-continuar" type="button">Continuar</button>' +
-    '</div>';
 }
 
 // ── NAVEGAÇÃO ────────────────────────────────────────────────────────────────
@@ -703,6 +678,7 @@ function goNext() {
 }
 
 document.getElementById('btn-back').addEventListener('click', function() {
+  if (enviando) return;
   if (currentStep === 0) {
     document.querySelector('.page-header').classList.remove('hidden');
     showState('state-intro');
@@ -719,68 +695,87 @@ document.getElementById('btn-comecar').addEventListener('click', function() {
   renderQuestion(0);
 });
 
-// ── CÁLCULO DE SCORES ────────────────────────────────────────────────────────
-function calcScores() {
-  var icp = 0, pront = 0;
-  [0, 2, 3].forEach(function(qIdx) {
-    var ans = answers[qIdx];
-    if (ans !== null && typeof ans === 'number') {
-      icp += QUESTIONS[qIdx].options[ans].icp;
-    }
-  });
-  [2, 3, 5].forEach(function(qIdx) {
-    var ans = answers[qIdx];
-    if (ans !== null && typeof ans === 'number') {
-      pront += QUESTIONS[qIdx].options[ans].pront;
-    }
-  });
-  return { score_icp: icp, score_prontidao: pront, score_total: icp + pront };
-}
-
 // ── PAYLOAD ──────────────────────────────────────────────────────────────────
 function buildPayload() {
-  var scores = calcScores();
   var payload = {
-    nome: lead.nome,
-    email: lead.email,
-    telefone: lead.telefone,
-    score_icp: scores.score_icp,
-    score_prontidao: scores.score_prontidao,
-    score_total: scores.score_total,
     _hp: document.getElementById('hp-field').value,
   };
+  // vazio não vai: o CRM recusa email: ""
+  if (lead.nome) payload.nome = lead.nome;
+  if (lead.email) payload.email = lead.email;
+  if (lead.telefone) payload.telefone = lead.telefone;
 
   QUESTIONS.forEach(function(q, i) {
     var ans = answers[i];
-    if (q.type === 'textarea') {
+    if (q.type === 'contato') {
+      if (ans && ans.email) { payload.email = ans.email; payload.email_pesquisa = ans.email; }
+      if (ans && ans.telefone) payload.telefone = ans.telefone;
+    } else if (q.type === 'textarea') {
       payload[q.field] = typeof ans === 'string' ? ans : '';
     } else {
       payload[q.field] = (ans !== null && typeof ans === 'number') ? q.options[ans].text : '';
     }
   });
 
-  // Campo extra quando Q1 = opção F
-  if (answers[0] === Q1_OUTRO_IDX && outraProfissao) {
-    payload.profissao_outro = outraProfissao;
-  }
-
   return payload;
 }
 
 // ── ENVIO ────────────────────────────────────────────────────────────────────
-function submitAndFinish() {
-  var payload = buildPayload();
+var enviando = false;
+var recusas = 0;
+var MAX_VOLTAS = 2;
+var MSG_RECUSA = {
+  email: 'Confira o e-mail. Use o mesmo da sua inscrição.',
+  telefone: 'Confira o WhatsApp com DDD.',
+};
 
-  var payloadStr = JSON.stringify(payload);
+function submitAndFinish(btn) {
+  if (enviando) return;
+  enviando = true;
+  if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+
+  var payloadStr = JSON.stringify(buildPayload());
+  var digitado = { email: pedirEmail, telefone: pedirTelefone };
 
   // keepalive: o envio continua mesmo após o redirect para o WhatsApp
-  fetch(API_URL, {
+  var envio = fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     keepalive: true,
     body: payloadStr,
-  }).catch(function() {});
+  }).then(function(res) {
+    return res.json().catch(function() { return null; }).then(function(body) {
+      return { status: res.status, ok: res.ok, campo: body && body.campo };
+    });
+  });
+  // se o servidor demorar, não segura a pessoa: segue para o grupo em até 10 s
+  // (a função leva até 8 s: 5 s do CRM + 3 s do n8n)
+  var limite = new Promise(function(resolve) { setTimeout(function() { resolve(null); }, 10000); });
 
+  Promise.race([envio, limite]).then(function(res) {
+    if (res && res.ok) {
+      concluirPesquisa();
+      return;
+    }
+    // recusa de um campo digitado aqui: volta para corrigir (até MAX_VOLTAS vezes)
+    if (res && res.status === 400 && digitado[res.campo] && recusas < MAX_VOLTAS) {
+      recusas++;
+      enviando = false;
+      pushEvent('pesquisa_recusada', { status: res.status, campo: res.campo });
+      currentStep = TOTAL - 1;
+      renderQuestion(currentStep);
+      mostrarErro(res.campo, MSG_RECUSA[res.campo]);
+      return;
+    }
+    pushEvent('pesquisa_erro_envio', { status: res ? res.status : 0 });
+    concluirPesquisa();
+  }).catch(function() {
+    pushEvent('pesquisa_erro_envio', { status: 0 });
+    concluirPesquisa();
+  });
+}
+
+function concluirPesquisa() {
   pushEvent('pesquisa_concluida');
   showState('state-conclusao');
   startCountdown();
