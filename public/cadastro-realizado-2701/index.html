@@ -186,6 +186,15 @@
       font-weight: 600;
       letter-spacing: 0.04em;
     }
+    .progress-frase {
+      font-size: 0.8125rem;
+      color: var(--green);
+      font-weight: 600;
+      text-align: center;
+      text-wrap: balance;
+      margin: 0;
+    }
+    .progress-frase:empty { display: none; }
 
     /* ── Pergunta ── */
     .question-screen {
@@ -311,14 +320,6 @@
       color: var(--outline);
       line-height: 1.75;
     }
-    .countdown-text {
-      font-size: 0.875rem;
-      color: var(--outline);
-    }
-    .countdown-num {
-      font-weight: 700;
-      color: var(--green);
-    }
 
     /* ── Footer ── */
     .page-footer {
@@ -375,10 +376,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <span class="progress-label" id="progress-label">1 de 7</span>
       </div>
+      <p class="progress-frase" id="progress-frase"></p>
       <div class="question-screen" id="question-screen"></div>
     </section>
 
-    <!-- Estado 3: Conclusão -->
+    <!-- Estado 3: Conclusão. Não aparece no envio (a página vai direto ao grupo);
+         só para quem volta do WhatsApp pelo "voltar" do navegador -->
     <section id="state-conclusao" class="state">
       <div class="conclusao-screen">
         <h1 class="page-h1">Obrigada por compartilhar um pouco do seu momento conosco.</h1>
@@ -390,7 +393,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </svg>
           COMPLETAR CADASTRO
         </a>
-        <p class="countdown-text">Entrando no grupo em <span class="countdown-num" id="countdown-num">5</span>…</p>
       </div>
     </section>
 
@@ -404,6 +406,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 // ── CONFIG ──────────────────────────────────────────────────────────────────
 var API_URL = '/api/pesquisa/'; // serverless: repassa ao Manin CRM e ao n8n
 var WA_URL = 'https://sndflw.com/i/ac-2701';
+// Frases de progresso (copy da Bia aprovada pelo Cristiano, #687):
+// a primeira em todas as telas, a segunda só na última tela antes do grupo
+var FRASE_PROGRESSO = 'Falta pouco para você entrar no grupo.';
+var FRASE_ULTIMA = 'Última pergunta. Depois dela, é só entrar no grupo.';
 
 // ── PERGUNTAS ───────────────────────────────────────────────────────────────
 // O CRM grava o texto da opção escolhida: não alterar sem combinar com o Manin CRM
@@ -550,7 +556,6 @@ function limparErros() {
 var TOTAL = QUESTIONS.length;
 var answers = new Array(TOTAL).fill(null);
 var currentStep = 0;
-var countdownInterval = null;
 
 // ── UTILITÁRIOS ─────────────────────────────────────────────────────────────
 function showState(id) {
@@ -573,6 +578,7 @@ function renderQuestion(step) {
 
   document.getElementById('progress-fill').style.width = pct + '%';
   document.getElementById('progress-label').textContent = (step + 1) + ' de ' + TOTAL;
+  document.getElementById('progress-frase').textContent = (step === TOTAL - 1) ? FRASE_ULTIMA : FRASE_PROGRESSO;
 
   // Oculta header a partir da pergunta 2
   var header = document.querySelector('.page-header');
@@ -775,31 +781,36 @@ function submitAndFinish(btn) {
   });
 }
 
+// ── GRUPO ────────────────────────────────────────────────────────────────────
+// Ao concluir (CRM aceitou, CRM falhou ou passou o limite de 10 s), vai direto
+// ao convite do grupo, sem tela com botão (#688).
+var foiAoGrupo = false;
+
 function concluirPesquisa() {
-  pushEvent('pesquisa_concluida');
-  showState('state-conclusao');
-  startCountdown();
+  if (foiAoGrupo) return;
+  foiAoGrupo = true;
+  var saiu = false;
+  function irAoGrupo() {
+    if (saiu) return;
+    saiu = true;
+    window.location.href = WA_URL;
+  }
+  // espera o GTM disparar as tags de pesquisa_concluida (até 0,8 s);
+  // sem GTM carregado o eventCallback não roda, e o setTimeout garante a ida
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: 'pesquisa_concluida', eventCallback: irAoGrupo, eventTimeout: 800 });
+  setTimeout(irAoGrupo, 1000);
 }
 
-// ── COUNTDOWN ────────────────────────────────────────────────────────────────
-function startCountdown() {
-  var secs = 5;
-  var el = document.getElementById('countdown-num');
+// Quem volta do WhatsApp pelo "voltar" do navegador não fica no "Enviando…":
+// vê a conclusão com o botão do grupo
+window.addEventListener('pageshow', function(e) {
+  if (e.persisted && foiAoGrupo) showState('state-conclusao');
+});
 
-  countdownInterval = setInterval(function() {
-    secs--;
-    if (el) el.textContent = secs;
-    if (secs <= 0) {
-      clearInterval(countdownInterval);
-      window.location.href = WA_URL;
-    }
-  }, 1000);
-
-  document.getElementById('btn-whatsapp').addEventListener('click', function() {
-    clearInterval(countdownInterval);
-    pushEvent('whatsapp_click');
-  });
-}
+document.getElementById('btn-whatsapp').addEventListener('click', function() {
+  pushEvent('whatsapp_click');
+});
 
 // ── INIT ─────────────────────────────────────────────────────────────────────
 document.getElementById('year').textContent = new Date().getFullYear();
